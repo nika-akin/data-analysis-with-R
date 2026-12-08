@@ -20,10 +20,10 @@ By the end of the course participants should be:
 
 # Course Schedule
 
-### Day 1: [08-05]
+### Day 1: [11-12]
 | Day | Time | Topic |
 |---|---|---|
-| **Friday** | **09:00 - 10:00** | **[Onboarding & Getting Started with R](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/302b3bdbee0366b79a686899a3da8df95c55dc25/slides/1_1_Getting_Started.html)** |
+| **Friday** | **09:00 - 10:00** | **[Onboarding & Getting Started with R](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/b3fe2a4520537d0288d2fb5ea80b33febf56e60a/slides/1_1_Getting_Started.html)** |
 | *Friday* | *10:00 - 10:10* | *Break* |
 | **Friday** | **10:10 - 12:00** | **[Data Types & Loading](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/b802893f1a25a93d1b72b684ad15022c24872b4f/slides/1_2_Data_Types_Import_Export.html)** & **[Data Wrangling](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/8155744a2985138770e7850aeba498e349bbd0f2/slides/2_1_Data_Wrangling_Part1.html)** |
 | *Friday* | *12:00 - 12:15* | *Break* |
@@ -76,11 +76,11 @@ By the end of the course participants should be:
 | *Tuesday* | *13:30 - 14:30*  | *Lunch Break*                             |
 | **Tuesday** | **14:00 - 14:20** | **[Excursion Applications in R (LLMs)](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/4423f9605080d80fbf33c1154bc770153186a37d/slides/5_3_ApplicationR.html)**            |
 |*Tuesday*     |*14:20 - 14:35* | *Break*                       |
-| **Tuesday** | **14:35 - 16:00** | **[Group data challenge](https://github.com/rfordatascience/tidytuesday)**      |-->
+| **Tuesday** | **14:35 - 16:00** | **[Group data challenge](https://github.com/rfordatascience/tidytuesday)**      |
 
 
 
--->
+
 
 
 
