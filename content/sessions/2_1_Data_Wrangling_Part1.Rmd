@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "Data Wrangling - Part 1"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 ---
 layout: true 
@@ -26,6 +26,10 @@ The process of re-**shaping**, re-**formatting**, and re-**arranging** raw data 
 ---
 
 ## Steps of data wrangling
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
 
 
@@ -203,7 +207,7 @@ More about pipes: https://r4ds.had.co.nz/pipes.html
 
 ## Pipes ("Chaining")
 
-- (((Onions))) vs. Pipes
+- .red[(((Onions)))] vs. .blue[Pipes]
 
 - The `%>%` used in the `tidyverse` is part of the [`magrittr` package](https://magrittr.tidyverse.org/) to pass data to another function.
 
@@ -292,12 +296,12 @@ qname_levels_single_response_crosswalk <- read_csv("./data/qname_levels_single_r
 
 The `tidyverse` examples in the following will make use of [`dplyr` functions](https://dplyr.tidyverse.org/) that are .highlight[**verbs**] that signal an action (e.g., `group_by()`, `glimpse()`, `filter()`)
 Their structure is:
-1. The first argument is a data frame.
-2. The subsequent arguments describe what to do with the data frame.
-3. The result is a new data frame (tibble).
+1. The first argument is a .red[data frame].
+2. The subsequent arguments describe .red[what to do] with the data frame.
+3. The result is a .red[new data frame] (tibble).
 
-  - **columns** (= variables in a tidy data frame) can be referenced without quotation marks (non-standard evaluation)
-  - **actions** (verbs) can be applied to columns (variables) and rows (cases/observations)
+  - .blue[**columns**] (= variables in a tidy data frame) can be referenced without quotation marks (non-standard evaluation)
+  - .blue**actions**] (verbs) can be applied to columns (variables) and rows (cases/observations)
 
 
 
@@ -329,7 +333,7 @@ class: middle
 
 ## Selecting variables
 
-We might want to reduce our data frame (or create a new one) to only include a **subset of specific variables**. E.g., select only the variables that measure attitudes towards *AI* (`ai_`) from our full data set. There are two options with .highlight[`base R`]:
+We might want to reduce our data frame (or create a new one) to only include a .red[**subset of specific variables**]. E.g., select only the variables that measure attitudes towards *AI* (`ai_`) from our full data set. There are two options with .highlight[`base R`]:
 
 Option 1
 .small[
@@ -355,7 +359,7 @@ tuesdata_ai <- subset(stackoverflow_survey_single_response, TRUE, select = c(ai_
 
 ## Selecting variables
 
-You can also select variables based on their numeric index.
+You can also select variables based on their .blue[numeric index].
 
 ```{r subset-base-index}
 tuesdata_ai <- stackoverflow_survey_single_response[, 19:23]
@@ -411,7 +415,7 @@ names(tuesdata_ai)
 
 ## Unselecting variables
 
-If you just want to exclude one or a few columns/variables, it is easier to unselect those than to select all others. Again, there's two ways to do this with `base R`.
+If you just want to exclude one or a few columns/variables, it is easier to .blue[unselect] those than to select all others. Again, there's two ways to do this with `base R`.
 
 Option 1
 .small[

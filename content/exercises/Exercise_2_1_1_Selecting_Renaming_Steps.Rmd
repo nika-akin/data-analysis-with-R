@@ -1,14 +1,14 @@
 ---
 title: 'Exercise 2_1_1: Selecting & renaming variables'
 author: 'Veronika Batzdorfer'
-date: '20-11-2024'
+
 ---
 
 ```{r child = "./content/config/exercises_setup.Rmd"}
 ```
 
 
-As in the presentation, we will use **stackoverflow_survey_single_response.csv**. You should (have) download(ed) the dataset or find it in a folder called `data` within the folder containing the materials for this workshop. 
+We will use **stackoverflow_survey_single_response.csv**. You should (have) download(ed) the dataset or find it in a folder called `data` within the folder containing the materials for this workshop. 
 
 ```{r read-data, message = F}
 library (tidyverse)
