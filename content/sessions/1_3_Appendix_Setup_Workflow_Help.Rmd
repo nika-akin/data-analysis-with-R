@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "Workflow & Github"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 ---
 layout: true 
@@ -20,6 +20,10 @@ With more than 20,000 packages on CRAN, different developers sometimes choose th
 ---
 
 ## Masking `r ji("mask")`
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
 If you load a package and some of its functions have the same names as those from packages you loaded before in your current `R` session, it "masks" these functions.
 
@@ -118,9 +122,9 @@ woRkshoptools::include_picture("./script_sections_expanded_highlighted.png")
 
 An RStudio Project (`.Rproj` file) is the safest way to organize work:
 
-- It sets the working directory automatically to the project folder.
+- It sets the working directory automatically to the .red[project folder].
 - It keeps scripts, data, and output together.
-- It makes file paths relative (e.g., "data/survey.csv" instead of "/Users/veronika/.../survey.csv").
+- It makes file paths .red[relative] (e.g., .blue["data/survey.csv"] instead of .red["/Users/veronika/.../survey.csv"]).
 
 Create one: File → New Project → New Directory → New Project.
 
@@ -177,7 +181,7 @@ Unless you change the default settings in *RStudio* as suggested in the "Getting
 
 - to track and merge changes in R scripts or projects with multiple collaborators
 
-- maintain version history/ backup
+- maintain *version history*/ backup
 
 - early publishing share work (RMarkdown)
 
@@ -291,7 +295,7 @@ woRkshoptools::include_picture("./git_r.png")
 ---
 ## Ignoring files with `.gitignore`
 
-Not everything belongs on GitHub. Large datasets, passwords, or temporary output should stay local.
+Not everything belongs on GitHub. .red[Large datasets], passwords, or temporary output should stay local.
 Create a file named .gitignore in your project root:
 
 
@@ -323,7 +327,7 @@ Rule of thumb: version-control code, not data or generated output.
 
 - Commit early, commit often — one logical change per commit.
 - Pull before you push — always sync before uploading.
-- Use branches for experiments (git checkout -b new-analysis).
+- Use .red[branches] for experiments (git checkout -b new-analysis).
 - Never commit sensitive information (passwords, API keys, personal data).
 
 
@@ -331,7 +335,7 @@ Rule of thumb: version-control code, not data or generated output.
 
 ## Your turn
 
-### Resolve a namespace conflict
+### Resolve a .red[namespace conflict]
 
 
 - Load both `dplyr` and `plyr` in a fresh R session. 
