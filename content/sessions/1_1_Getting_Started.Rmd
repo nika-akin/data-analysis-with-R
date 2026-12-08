@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "101 Starting with R"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -10,6 +10,7 @@ editor_options:
 layout: true 
 
 ```{r child = "./content/config/sessions_setup.Rmd", warning=FALSE}
+
 ```
 
 
@@ -49,7 +50,7 @@ woRkshoptools::include_picture("./interest.png")
 .pull-right[
 .small[
 
-- ITZ (Institut für Technikzukünfte), 
+- ITZ (Institut für Technikzukünfte)
 
 - Passionate about R, data visualization, and social science methods
 
@@ -105,20 +106,23 @@ course_day2
 ---
 
 ## Requirements 
-
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
 | **Requirement** | **Description** |
 |------------------|------------------|
 | **Active participation** | Engage actively in discussions and coding sessions. |
 | **Create your own group challenge** | Develop your **own group challenge** (2–3 people) using [Tidy Tuesday data](https://github.com/rfordatascience/tidytuesday). |
-| **Submission** |**R Markdown (.Rmd)** and the **HTML** file to the **GitHub repository** under the folder `submissions_sose26`. |
+| **Submission** |**R Markdown (.Rmd)** and the **HTML** file to the **GitHub repository** under the folder `submissions_wise26`. |
 | **Documentation** | Document the **entire research cycle**: clear research question → data wrangling → exploratory analysis → visualization. |
 
 
 ---
 ## Submission
 
-- Submit by **31st July 2026** on the Github Repo and by Email 
+- Submit by .red[**31st January 2027**] on the .red[**Github Repo**] and by .red[**Email**] 
 
 
 ---
@@ -143,10 +147,10 @@ woRkshoptools::include_picture("./shiny.png")
 
 - it is **modular** through the use of packages
   - You want to do X with `R`? There's ~~an app~~ a package for that!
-  - The universe of packages for `R` keeps on expanding
+  - Packages for `R` keep expanding
 --
 
-- it can be used for all steps in the research process: data collection, processing, exploration, analysis, and reporting/publishing
+- it can be used for all steps in the research process: *data collection*, *processing*, *exploration*, *analysis*, and *reporting/publishing*
 --
 
 - it offers extremely powerful and versatile options for **data visualization**
@@ -269,7 +273,8 @@ If you see the <span style="background-color: yellow;">**`>`**</span> in the con
 
 --
 
-If you see a <span style="background-color: yellow;">**`+`**</span> at the beginning of the console input line, this means that the command is incomplete. A common reason for this is a missing `)` or `"`. 
+If you see a <span style="background-color: yellow;">**`+`**</span> at the beginning of the console input line, -> command is incomplete
+A common reason for this is a missing `)` or `"`. 
 
 
 --
@@ -541,7 +546,7 @@ Once installed, you need to load it to be able to use the functions (and/or data
 library(correlation) # no quotation marks needed
 ```
 
-**NB**: While you only need to install packages once, you need to load them at the start of each session to be able to use them.
+**NB**: While you only need to install packages once, you need to .red[load] them at the .red[start] of each session to be able to use them.
 
 ---
 
@@ -597,7 +602,8 @@ woRkshoptools::include_picture("./rstudio_pkg_tab.png")
 
 ## `R` scripts
 
-While the console is useful for trying things out, you should not use it for your actual data analysis. For this you should use `R` scripts that allow you to store and document your code. `R` scripts are similar to syntax files for *SPSS* or do-files for *Stata*. `R` scripts have the file extension 
+While the console is useful for trying things out, you should not use it for your actual data analysis. 
+For this you should use `R` scripts that allow you to store and document your code. `R` scripts are similar to syntax files for *SPSS* or do-files for *Stata*. `R` .red[scripts] have the file extension 
 <span style="background-color: yellow;" >  
 `.R`</span>.
 
@@ -623,7 +629,7 @@ woRkshoptools::include_picture("./r_studio_script.png")
 
 You can write your code in an `R` script just like you do in the console. 
 
-If you want to execute a single command from your script in *RStudio*, you can do so by placing your cursor somewhere in command (or directly after it) and clicking the `Run` button in the menu or by using the keyboard shortcut <kbd>Ctrl + Return</kbd> (*Windows* & *Linux*)/<kbd>Cmd + Enter</kbd> (*Mac*). This also works if you select multiple lines of code/commands. 
+If you want to execute a single command from your script in *RStudio*, you can do so by placing your cursor somewhere in command (or directly after it) and clicking the .blue[`Run`] button in the menu or by using the keyboard shortcut <kbd>Ctrl + Return</kbd> (*Windows* & *Linux*)/<kbd>Cmd + Enter</kbd> (*Mac*). This also works if you select multiple lines of code/commands. 
 
 
 You can also run all commands in your script by selecting `Run all` from the dropdown menu next to the `Run` button or via the keyboard shortcut <kbd>Ctrl + Alt + R</kbd> (*Windows* & *Linux*)/<kbd>Cmd + Option + R</kbd> (*Mac*).   
@@ -632,7 +638,7 @@ You can also run all commands in your script by selecting `Run all` from the dro
 
 ## Working with `R` scripts
 
-You can save your script in *RStudio* via `File` -> `Save` or `Save As...`, by clicking the small blue floppy disk icon, or through the keyboard shortcut <kbd>Ctrl + S</kbd> (*Windows* & *Linux*)/<kbd>Cmd + S</kbd> (*Mac*).   
+You can save your script in *RStudio* via .blue[`File` -> `Save`] or .blue[`Save As...`], by clicking the small blue floppy disk icon, or through the keyboard shortcut <kbd>Ctrl + S</kbd> (*Windows* & *Linux*)/<kbd>Cmd + S</kbd> (*Mac*).   
 
 ---
 
@@ -711,7 +717,7 @@ Common shorthand options for relative file paths are <span style="background-col
 
 By default, `R` stores your workspace and command history when closing a session (and also restores the former upon startup). While this can be helpful, this creates files that you probably will not use, and can also be a barrier for adopting reproducible workflows.
 
-To avoid that, there are some general settings in *RStudio* that you might want to change via `Tools` -> `Global Options` -> `General`. 
+To avoid that, there are some general settings in *RStudio* that you might want to change via .blue[`Tools` -> `Global Options` -> `General`]. 
 
 ---
 
@@ -723,6 +729,8 @@ woRkshoptools::include_picture("./rstudio_general_settings_highlighted.png")
 
 ---
 
+
+
 ## Reproducible Research
 
 |               | **Same analysis** | **Different analysis** |
@@ -730,7 +738,6 @@ woRkshoptools::include_picture("./rstudio_general_settings_highlighted.png")
 | **Same data** | Reproducible     | Robust                 |
 | **New data**  | Replicable       | Generalisable          |
 
-Research becomes more trustworthy when findings remain consistent across data and analytical choices.
 
 According to [*The Turing Way*](https://book.the-turing-way.org/reproducible-research/overview/overview-definitions/#rr-overview-definitions), reproducible research means that others can independently recreate results using the **same data** and **same analysis workflow**.
 
@@ -838,9 +845,9 @@ In case you get an error message or if your `R` session crashes, there are a cou
 
 ## Common sources of errors
 
-- typos (**NB**: `R` is case-sensitive)
+- typos (**NB**: `R` is .red[case-sensitive)]
 - missing or unmatched `(`, `'`, or `"` (often at the end of a command)
-- incorrect file paths
+- incorrect .red[file paths]
   - `\` instead of `/` in file paths (e.g., when copied from the *Windows* explorer)
 - packages not installed or loaded
 - code (chunks) executed in the wrong order

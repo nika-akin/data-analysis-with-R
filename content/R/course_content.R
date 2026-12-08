@@ -3,13 +3,14 @@ course_day1 <- tibble::tribble(
   ~Day, ~Time, ~Topic,
   "Friday", "09:00 - 10:00", "Onboarding & Getting Started with R",
   "Friday", "10:00 - 10:10", "Break",
-  "Friday", "10:10 - 12:00", "Data Types & Loading",
-  "Friday", "12:00 - 13:00", "Lunch Break",
-  "Friday", "13:00 - 14:45", "Data Wrangling",
+  "Friday", "10:10 - 12:00", "Data Types & Loading & Data Wrangling",
+  "Friday", "12:00 - 12:15", "Break",
+  "Friday", "12:15 - 13:00", "Data Wrangling 2",
+  "Friday", "13:00 - 14:00", "Lunch",
+  "Friday", "14:00 - 14:45", "EDA",
   "Friday", "14:45 - 15:00", "Break",
-  "Friday", "15:00 - 16:00", "Data Workflows & Github",
-  "Friday", "16:00 - 16:10", "Break",
-  "Friday", "16:10 - 17:00", "Tidy Tuesday -- Group Work",
+  "Friday", "15:00 - 16:00", "Data Workflows and Github",
+  "Friday", "16:10 - 17:00", "Tidy Tuesday -- Group Consolidation",
 ) %>%
   knitr::kable(escape = FALSE) %>%
   kableExtra::kable_styling() %>%
@@ -21,9 +22,9 @@ course_day1 <- tibble::tribble(
 # Day 2: 21-11
 course_day2 <- tibble::tribble(
   ~Day, ~Time, ~Topic,
-  "Friday", "09:00 - 10:45", "Data Wrangling & Exploratory Analyses",
+  "Friday", "09:00 - 10:45", "Data Visualization & Confirmatory Analyses",
   "Friday", "10:45 - 11:00", "Break",
-  "Friday", "11:00 - 12:00", "Data Visualization",
+  "Friday", "11:00 - 12:00", "Beyond Linearity and Outlooks",
   "Friday", "12:00 - 13:00", "Lunch Break",
   "Friday", "13:00 - 14:45", "Reproducible Reporting with R Markdown",
   "Friday", "14:45 - 15:00", "Break",
