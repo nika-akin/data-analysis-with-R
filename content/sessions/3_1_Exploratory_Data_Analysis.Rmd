@@ -2,7 +2,7 @@
 title: " Data Literacy: Introduction to R "
 subtitle: "Exploratory Data Analysis"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -35,7 +35,7 @@ In this session, we will focus on the following:
 
 ## Disclaimer: A flood `r ji("ocean")` of packages `r ji("package")`
 
-In the previous sessions, we have tried to focus on a small set of packages (mostly from `base R` and the `tidyverse`) and took a deep dive `r ji("goggles")` exploring their functionalities. By comparison, in this session, we will browse through more different packages. 
+In the previous sessions, we have tried to focus on a small set of packages (mostly from `base R` and the `tidyverse`) and took a deep dive `r ji("goggles")` exploring their functionalities. 
 
 
 
@@ -82,8 +82,12 @@ df %>%
 
 ---
 ## `dplyr::group_by()`
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
-The `dplyr` function `group_by()` creates data frames (tibbles) that are grouped by one or more variables. 
+The `dplyr` function .red[`group_by()`] creates data frames (tibbles) that are grouped by one or more variables. 
 
 ```{r group-by, eval=FALSE}
 
@@ -113,7 +117,7 @@ class: middle
 
 ## Grouping and ungrouping
 
-Keep in mind that `group_by()` changes the class of a dataframe. To avoid (accidentally) continuing to perform operations groupwise, it is necessary to use the .highlight[`ungroup()`] function (typically at the end of a pipe). 
+Keep in mind that `group_by()` changes the class of a dataframe. To avoid (accidentally) continuing to perform operations .red[groupwise], it is necessary to use the .highlight[`ungroup()`] function (typically at the end of a pipe). 
 
 ---
 
@@ -148,7 +152,7 @@ class: middle
 
 ## Frequencies: `table()`
 
-A simple way of looking at frequencies (e.g., for categorical variables) that we have already seen before is the `base R` function `table()`.
+A simple way of looking at .red[frequencies] (e.g., for categorical variables) that we have already seen before is the `base R` function `table()`.
 
 ```{r table}
 table(df$cyl)
@@ -238,9 +242,9 @@ class: middle
 
 In the following, we will briefly discuss some options for two methods of exploring relationships between variables:
 
-- crosstabulation (for categorical variables)
+- .red[crosstabulation] (for categorical variables)
 
-- correlations (for numeric and/or binary variables)
+- .red[correlations] (for numeric and/or binary variables)
 
 ---
 
@@ -400,7 +404,7 @@ pairs(select(df, mpg, hp, wt, qsec), main = "Pairs for selected vars")
 
 ## Guilty by ~~association~~ correlation
 
-While correlation coefficients are useful for exploring relationships between variables, they can also be misleading. For example, if we do correlation analysis and encounter a (Pearson's) correlation coefficient close to 0, we often think of relationships as pictured below.
+While correlation coefficients are useful for exploring relationships between variables, they can also be misleading. For example, if we do correlation analysis and encounter a (Pearson's) correlation coefficient close to .red[0], we often think of relationships as pictured below.
 
 ```{r dino-plot-1, echo = FALSE, out.width = "45%"}
 library(datasauRus)
@@ -417,7 +421,7 @@ datasaurus_dozen %>%
 
 ## Guilty by ~~association~~ correlation
 
-This data set has **the same correlation coefficient (Pearson's r of -0.06)** as the one on the previous slide:
+This data set has .red[**the same correlation coefficient (Pearson's r of -0.06)**] as the one on the previous slide:
 
 ```{r dino-plot-2, out.width = "50%", echo = F}
 datasaurus_dozen %>% 
@@ -460,7 +464,7 @@ ggplot(aes(x = x, y = y, colour = dataset)) +
 
 ## Trust no singular value!
 
-Importantly, the x- and y-variables in these `datasaurus_dozen` data set also all have the same means and standard deviations.
+Importantly, the .blue[x- and y-variables] in these `datasaurus_dozen` data set also all have the .red[same means] and .red[standard deviations].
 
 ```{r datasaurus-summary-stats, eval=TRUE}
 datasaurus_dozen %>% 
@@ -491,13 +495,13 @@ class: middle
 
 ## Plot your data!
 
-The message from the `datasaurus_dozen` examples should be clear. Relying only on singular values that summarize the location or spread of a single variable or the association of two variables is not a good idea. To avoid reducing a ~~mountain to a molehill~~ dinosaur to a lack of correlation, it is important to plot your data to explore:
+The message from the `datasaurus_dozen` examples should be clear. Relying only on *singular* values that summarize the location or spread of a single variable or the association of two variables is not a good idea. To avoid reducing a ~~mountain to a molehill~~ dinosaur to a lack of correlation, it is important to plot your data to explore:
 
-- univariate distributions
+- .red[univariate] distributions
 
 - grouped univariate distributions (if you want to compare groups)
 
-- bivariate distributions
+- .red[bivariate] distributions
 
 For that reason (and because it is fun and `R` has a lot to offer in that regard), we will dive `r ji("goggles")` 
 
