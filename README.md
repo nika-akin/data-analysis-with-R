@@ -29,7 +29,7 @@ By the end of the course participants should be:
 | *Friday* | *12:00 - 12:15* | *Break* |
 | **Friday** | **12:15 - 13:00** | **[Data Wrangling2](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/9b8365b1d62403710c8df658dc59de74eada72e1/slides/2_2_Data_Wrangling_Part2.html)** |
 | *Friday* | *13:00 - 14:00* | 🍕*Lunch Break* |
-| **Friday** | **14:00 - 14:45** | **[EDA](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/e9706ea3e895a98519bd10e00b39bbdebfac27a7/slides/3_1_Exploratory_Data_Analysis.html)** |
+| **Friday** | **14:00 - 14:45** | **[EDA](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/f1f80b1c6c5065c1bfd75dc236b99162d1fe1737/slides/3_1_Exploratory_Data_Analysis.html)** |
 | *Friday* | *14:45 - 15:00* | *Break* |
 | **Friday** | **15:00 - 16:00** | **[Data Workflows & Github](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/5fd7e665276cfbb147a3840c486066b1a541de9e/slides/1_3_Appendix_Setup_Workflow_Help.html)** |
 | *Friday* | *16:00 - 16:10* | *Break* |
