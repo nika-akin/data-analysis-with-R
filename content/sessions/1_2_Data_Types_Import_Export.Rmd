@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "Basic Data Structures & Importing"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -26,6 +26,10 @@ woRkshoptools::include_picture("./import_data.png")
 ---
 
 ## Content of this session
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
 - What are `R`'s internal data types?
 - How to work with different data types?
@@ -49,7 +53,7 @@ data()
 ## It boils all down to...
 
 .pull-left[
-**How your data are stored (data types)**
+**.blue[How] your data are stored (data types)**
 - 'Numbers' (Integers & Doubles)
 - Character Strings
 - Logical
@@ -59,7 +63,7 @@ data()
 ]
 
 .pull-right[
-**Where your data are stored (data formats)**
+**.red[Where] your data are stored (data formats)**
 - Vectors
 - Matrices
 - Arrays
@@ -73,19 +77,19 @@ data()
 
 ## Numeric data
 .small[
-*Integers* are values without a decimal value. To be explicit in `R` in using them, you have to place an `L` behind the actual value.
+.red[*Integers*] are values without a decimal value. To be explicit in `R` in using them, you have to place an `L` behind the actual value.
 
 ```{r integer-1}
 1L
 ```
 
-By contrast, *doubles* are values with a decimal value.
+By contrast, .red[*doubles*] are values with a decimal value.
 
 ```{r integer-2}
 1.1
 ```
 
-We can check data types by using the `typeof()` function.
+We can check data types by using the .red[`typeof()`] function.
 
 ```{r typeof}
 typeof(1L) 
@@ -134,7 +138,7 @@ sizes_ordered
 
 ## Logical values
 
-Logical values are basically either `TRUE` or `FALSE` values. These values are produced by making logical requests on your data.
+Logical values are basically either .red[`TRUE`] or .red[`FALSE`] values. These values are produced by making logical requests on your data.
 
 ```{r logical} 
 2 > 1
@@ -186,7 +190,7 @@ woRkshoptools::include_picture("9213.1526125966.png")
 
 ## Vectors
 
-Vectors are built by enclosing your content with `c()` ("c" for "concatenate").
+Vectors are built by enclosing your content with .blue[`c()`] ("c" for .blue["concatenate"]).
 Operations are applied to all elements of a vector automatically.
 
 ```{r vectors}
@@ -204,7 +208,7 @@ length(character_vector) # vector length
 
 ## ...but it matters when you combine vectors
 
-Using the function `cbind()` or `rbind()` you can either combine vectors column-wise or row-wise. Thus, they become matrices.
+Using the function .red[`cbind()`] or .red[`rbind()`] you can either combine vectors column-wise or row-wise. Thus, they become matrices.
 
 ```{r combine-vectors}
 cbind(numeric_vector, character_vector)
@@ -227,7 +231,7 @@ fancy_matrix <- matrix(1:16, nrow = 4)
 fancy_matrix
 ```
 
-You cannot store multiple data types, such as strings and numeric values in the same matrix.  Otherwise, your data will get coerced to a common type, as seen in the previous slide. This is something that happens already within vectors:
+You .red[*cannot*] store *multiple* data types, such as strings and numeric values in the same matrix.  Otherwise, your data will get coerced to a common type, as seen in the previous slide. This is something that happens already within vectors:
 
 ```{r vector-coercion}
 c(1, 2, "evil string")
@@ -465,7 +469,7 @@ str(students)
 
 ## Data frame check 1, 2, 1, 2!
 
-If you want to have a look at your full data set, you can use the `View()` function. In *RStudio*, this will open a new tab in the source pane through which you can explore the data set (including a search function). You can also click on the small spreadsheet symbol on the right side of the object in the environment tab to open this view. 
+If you want to have a look at your full data set, you can use the .red[`View()`] function. In *RStudio*, this will open a new tab in the source pane through which you can explore the data set (including a search function). You can also click on the small spreadsheet symbol on the right side of the object in the environment tab to open this view. 
 
 ```{r view, eval = F}
 View(fancy_data)
@@ -498,15 +502,15 @@ names(students)
 
 # [Exercise]
 
-- A. Create a vector `fav_music` with the names of your favorite artists.
+- A. Create a **vector** .blue[`fav_music`] with the names of your favorite artists.
 
-- B. Create a vector `num_records` with the number of songs you have in your collection for each artist.
+- B. Create a **vector** .blue[`num_records`] with the number of songs you have in your collection for each artist.
 
-- C. Create a vector `num_concert` with the number of times you attented the concerts for each artist.
+- C. Create a **vector** .blue[`num_concert`] with the number of times you attented the concerts for each artist.
 
-- D. Combine everything into a **data frame**, name it as `my_music`. Change the labels of the data in the columns `artist`, `records`, and `concerts`.
+- D. Combine everything into a **data frame**, name it as .blue[`my_music`]. Change the labels of the data in the columns .blue[`artist`], .blue[`records`], and .blue[`concerts`].
 
-- E. Extract the variable `num_records` from the data frame `my_music`.
+- E. Extract the variable .blue[`num_records`] from the data frame .blue[`my_music`].
 
 
 ---
