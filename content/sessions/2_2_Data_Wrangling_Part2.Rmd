@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "Data Wrangling - Part 2"
 author: "Veronika Batzdorfer"
-date: "2026-05-08"
+date: "2026-12-11"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -27,6 +27,10 @@ Before we focused on the structure of our data by **selecting**, **renaming**, a
 ---
 
 ## Creating & transforming variables
+<style>
+.red  { color: red; }
+.blue { color: blue; }
+</style>
 
 You can change the data type of an existing variable with base R:
 
@@ -43,7 +47,7 @@ typeof(stackoverflow_survey_single_response$country)
 
 ## Creating & transforming variables
 
-The `dplyr` package provides: `mutate()`, which you can also use to create a new variable that is a constant, ...
+The `dplyr` package provides: .red[`mutate()`], which you can also use to create a new variable that is a constant, ...
 
 ```{r mutate-constant}
 library(conflicted)
@@ -98,7 +102,7 @@ tuesdata_2024 %>%
 
 Sometimes the numeric coding of a variable does not match its meaning. E.g., we want to recode `org_size` so that higher values represent higher employee size. 
 
-We can combine `mutate()` with `recode()`.
+We can combine .red[`mutate()`] with .red[`recode()`].
 See `qname_levels_single_response_crosswalk`
 
 
@@ -135,7 +139,7 @@ When preparing data for analysis we need to do one of two things with  missing v
 ## The missings of `naniar` `r ji("lion")`
 
 The `naniar` package is useful for handling missing data. 
-`replace_with_na_all` codes every value in our data set that is < 0 as `NA`.
+.blue[`replace_with_na_all`] codes every value in our data set that is < 0 as `NA`.
 
 ```{r naniar-all-zero, eval=FALSE}
 tuesdata <- stackoverflow_survey_single_response %>%
@@ -354,7 +358,7 @@ In the examples in this session, we almost exclusively worked with numeric varia
 
 ## Factors
 
-Factor are a special type of variable in `R` that represent categorical data. 
+Factor are a special type of variable in `R` that represent .red[categorical] data. 
 
 Internally, factors are stored as integers, but they have (character) labels (so-called *levels*). 
 
@@ -364,9 +368,9 @@ Notably, as factors are a native data type to `R`, they do not cause the issues 
 
 ## Factors
 
-Factors in `R` can be **unordered** - in which case they are similar to **nominal** level variables  or **ordered** - in which case they are similar to **ordinal** level variables 
+Factors in `R` can be .red[**unordered**] - in which case they are similar to **nominal** level variables  or .blue[**ordered**] - in which case they are similar to **ordinal** level variables 
 
-Using factors can be necessary for certain statistical analysis and plots (e.g., if you want to compare groups). Working with factors in `R` is a big topic, and we will only briefly touch upon it in this workshop. For a more in-depth discussion of factors in `R` you can, e.g., have a look at the [chapter on factors](https://r4ds.had.co.nz/factors.html) in *R for Data Science*.
+Using factors can be necessary for certain statistical analysis and plots (e.g., if you want to compare *groups*). Working with factors in `R` is a big topic, and we will only briefly touch upon it in this workshop. For a more in-depth discussion of factors in `R` have a look at the [chapter on factors](https://r4ds.had.co.nz/factors.html) in *R for Data Science*.
 
 ---
 
@@ -504,19 +508,19 @@ While creating summary statistics using `summarize()` from `dplyr()` requires wr
 ## Excercises
 
 
-- A. Load the dataset (gapminder) from the library `gapminder` and determine the mean life expectancy in Asia.
+- A. Load the dataset (gapminder) from the library `gapminder` and determine the .red[**mean life expectancy**] in Asia.
 
-- B. Determine the mean and median GDP per capita in Europe.
+- B. Determine the .red[**mean**] and .red[**median GDP**] per capita in Europe.
 
-- C. Determine the mean life expectancy in 2007 for South America.
+- C. Determine the .red[**mean life expectancy**] in 2007 for South America.
 
-- D. Determine the top 5 countries in 2007 with the highest GDP per capita among those with life expectancy over 75.
+- D. Determine the top 5 countries in 2007 with the highest GDP per capita among those with life expectancy .red[**over 75**].
 
 
 
 ---
 
-## Solutions
+## [Solutions]
 
 
 ```{r}
