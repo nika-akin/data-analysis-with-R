@@ -2,7 +2,7 @@
 # =============================================================================
 # TIDY DATA MINI-TASKS: Live Coding Script for Workshop
 # Author: vb
-# Date: 2026-05-08
+# Date: 2026-12-11
 
 # =============================================================================
 
@@ -16,11 +16,6 @@ library(tidyr)
 library(dplyr)
 library(ggplot2)
 
-cat("\n")
-cat("============================================================\n")
-cat("  TIDY DATA WORKSHOP: Live Coding Demonstrations\n")
-cat("============================================================\n")
-cat("\n")
 
 
 # =============================================================================
@@ -41,7 +36,6 @@ cat(">>> What's wrong? Why can't we easily plot score over time?\n")
 
 
 
-
 #---------
 tidy1 <- messy1 |>
   pivot_longer(
@@ -50,6 +44,8 @@ tidy1 <- messy1 |>
     values_to = "score"
   )
 
+tidy1 <- tidy1 |>
+  mutate(year = readr::parse_number(year))
 
 print(tidy1)
 
@@ -70,7 +66,7 @@ print(messy2)
 
 
 cat("How many variables are hiding in 'info'?\n")
-
+#------------------------------------#
 
 
 tidy2 <- messy2 |>
@@ -98,7 +94,7 @@ print(messy3)
 
 cat("\n")
 cat(">>>Why can't we make a bar chart directly?\n")
-
+#------------------------------------#
 
 tidy3 <- messy3 |>
   pivot_longer(
