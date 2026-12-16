@@ -45,7 +45,7 @@ By the end of the course participants should be:
 ### Day 2: [18-12]
 | Day         | Time            | Topic                                |
 |-------------|-----------------|--------------------------------------|
-| **Friday** | **09:00 - 10:45** |**[Data Visualisation](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/3b8728ac9096cb381e9abccac964cd4ef13f591e/slides/3_2_Data_Visualization_Part_1.html)** & **[Confirmatory Analyses](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/3607bb4fefdbfe635a7842c7d07745f8c0602257/slides/4_1_Confirmatory_Data_Analysis.html)**   |
+| **Friday** | **09:00 - 10:45** |**[Data Visualisation](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/3b8728ac9096cb381e9abccac964cd4ef13f591e/slides/3_2_Data_Visualization_Part_1.html)** & **[Confirmatory Analyses](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/561713e82ee9c226d48faf4d4376b356eb2568ff/slides/4_1_Confirmatory_Data_Analysis.html)**   |
 | *Friday* | *10:45 - 11:00*  | *Break*                             |
 | **Friday** | **11:00 - 12:00** | **[LLMs as Research Assistants](https://rawcdn.githack.com/nika-akin/data-analysis-with-R/23aa72687f270d50d11d82a22f683c1833e894fe/slides/5_4_Session_LLMs_as_Research_Assistants.html)**            |
 |*Friday*     | *12:00 - 13:00* | 🍕*Lunch Break*                       |
