@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R "
 subtitle: "Confirmatory Data Analysis"
 author: "Veronika Batzdorfer"
-date: "2026-05-22"
+date: "2026-12-18"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -926,7 +926,7 @@ As we have seen in the session on *Exploratory Data Analysis*, there are differe
 library(stargazer)
 stargazer(
   penguin_lm_multi, 
-  type = "text",        # For console output; use "html" or "latex" for other formats
+  type = "text",        # for console output; use "html" or "latex"
   title = "Regression Results",
   out.header = FALSE,    
   digits = 3             
