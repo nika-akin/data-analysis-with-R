@@ -2,7 +2,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "LLMs as Research Assistants"
 author: "Veronika Batzdorfer"
-date: "2026-05-22"
+date: "2026-12-18"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
@@ -710,10 +710,4 @@ print(results)
 - [WikipediR](https://github.com/Ironholds/WikipediR) — R wrapper for MediaWiki API
 - [Prompt Engineering Guide](https://www.promptingguide.ai/) — General principles
 
----
 
-class: center, middle
-
-# Questions?
-
-## Remember: The LLM is your intern, not your supervisor.
