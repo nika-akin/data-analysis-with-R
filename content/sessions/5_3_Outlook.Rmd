@@ -3,7 +3,7 @@
 title: "Data Literacy: Introduction to R"
 subtitle: "Final Outlook: Where to Go from Here"
 author: "Veronika Batzdorfer"
-date: "2026-05-22"
+date: "2026-12-18"
 presenter: Veronika
 editor_options: 
   chunk_output_type: console
