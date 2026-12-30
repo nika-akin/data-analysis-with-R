@@ -1,0 +1,583 @@
+---
+title: "How Do the Five UN Veto Powers Vote in the UN General Assembly? (1989 to 2019)"
+author: "Michael"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    theme: flatly
+    highlight: tango
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Chunk Optionen
+knitr::opts_chunk$set(
+  echo       = TRUE,
+  warning    = FALSE,
+  message    = FALSE,
+  fig.align  = "center",
+  fig.width  = 8,
+  fig.height = 5
+)
+
+# Wissenschaftliche Schreibweise
+options(scipen = 15)
+
+# Pakate laden
+library(tidyverse)
+library(knitr)
+library(broom)
+```
+
+```{css, echo=FALSE}
+caption, p.caption {
+  color: #000000;
+}
+caption {
+  caption-side: bottom;
+}
+```
+
+# Introduction
+
+The United Nations Security Council is responsible for maintaining international peace and security. Its five permanent members, the United States, the United Kingdom, France, Russia, and China (P5), hold exclusive veto power over binding Council decisions. These five states also participate in regular recorded votes in the UN General Assembly, where no veto exists. Their voting records therefore allow us to measure how often they align and where they diverge.
+
+This analysis uses the UN Votes dataset released via TidyTuesday on March 23, 2021, originally compiled by Erik Voeten, Anton Strezhnev, and Michael Bailey (*United Nations General Assembly Voting Data*) and made accessible through the `unvotes` R package. Focusing the analysis on the period from 1989 to 2019, this report addresses three guiding questions.
+
+1. **Voting profiles and overall alignment.** How do the individual voting profiles of the P5 differ, how frequently do they vote together, and how has their pairwise alignment evolved between 1989 and 2019?
+2. **Thematic fault lines.** How do P5 voting profiles and pairwise agreement vary across different political issue areas?
+3. **Regular and important votes.** How does pairwise P5 agreement differ between regular resolutions and resolutions flagged as important (`importantvote`)?
+
+# Data & Methodology
+
+The TidyTuesday release consists of three relational tables linked by the roll call identifier (`rcid`). These tables cover individual country votes (`unvotes`), resolution metadata including dates and importance flags (`roll_calls`), and thematic classifications (`issues`).
+
+In the `issues` table, resolutions are assigned to six broad political domains, namely Palestinian conflict, nuclear weapons and nuclear material, arms control and disarmament, human rights, colonialism, and economic development. These six categories allow us to test whether P5 unity depends on the political topic at stake.
+
+```{r load-data}
+base_url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-03-23/"
+
+unvotes_raw    <- read_csv(paste0(base_url, "unvotes.csv"), show_col_types = FALSE)
+roll_calls_raw <- read_csv(paste0(base_url, "roll_calls.csv"), show_col_types = FALSE)
+issues_raw     <- read_csv(paste0(base_url, "issues.csv"), show_col_types = FALSE)
+```
+
+Four methodological choices structure the data preparation.
+
+* **Timeframe (1989 to 2019).** Starting in 1989 captures the period after the Cold War and ensures broad coverage of the `importantvote` flag, which is recorded from UN session 39 onward.
+* **USSR and Russia continuity.** Checking the raw data confirms that Soviet votes until December 1991 and Russian Federation votes thereafter are continuously coded under `"Russia"` (`RU`), yielding an uninterrupted time series.
+* **Multiple issue labels.** Because a single resolution can belong to multiple issue categories or none, overall metrics and time trends rely solely on `unvotes` joined with `roll_calls` so every vote is counted once. Issue analyses join `issues` separately and report rates within each category.
+* **Absences.** Not every P5 state participated in every vote, and missing votes do not appear as rows in `unvotes`. Individual country shares are therefore based on votes actually cast, and pairwise agreement rates are calculated only across resolutions on which *both* compared states recorded a vote (`yes`, `abstain`, or `no`).
+
+In addition to these preparation steps, the substantive meaning of individual votes requires careful interpretation. A yes vote only indicates support for the exact text of a drafted resolution and does not carry a moral judgment. Resolutions that enjoy broad consensus are usually adopted without a recorded vote, meaning that roll call votes systematically capture politically contested drafts. Consequently, a high share of no votes reflects disagreement with the prevailing General Assembly majority rather than opposition to a broad principle such as peace or human rights. By contrast, pairwise agreement measures whether two states take the same stance regardless of how a resolution is framed.
+
+```{r wrangle-data}
+p5_countries <- c("United States", "United Kingdom", "France", "Russia", "China")
+p5_short     <- c("US", "UK", "FR", "RU", "CN")
+
+# Jahr extrahieren und Zeitraum filtern
+roll_calls_period <- roll_calls_raw %>%
+  mutate(year = as.integer(format(date, "%Y"))) %>%
+  filter(between(year, 1989, 2019))
+
+# Hauptdatensatz ohne Themen
+votes_p5 <- unvotes_raw %>%
+  inner_join(roll_calls_period, by = "rcid") %>%
+  filter(country %in% p5_countries) %>%
+  mutate(
+    country = factor(country, levels = p5_countries),
+    country_short = case_when(
+      country == "United States"  ~ "US",
+      country == "United Kingdom" ~ "UK",
+      country == "France"         ~ "FR",
+      country == "Russia"         ~ "RU",
+      country == "China"          ~ "CN"
+    ),
+    country_short = factor(country_short, levels = p5_short),
+    vote = factor(vote, levels = c("yes", "abstain", "no")),
+    vote_type = case_when(
+      importantvote == 1 ~ "Important Votes",
+      importantvote == 0 ~ "Regular Votes",
+      TRUE ~ "Not Coded"
+    )
+  )
+
+# Datensatz mit Themen
+votes_p5_issues <- votes_p5 %>%
+  inner_join(issues_raw, by = "rcid")
+
+# Kennzahlen für den Text
+resolutions_p5 <- votes_p5 %>%
+  distinct(rcid, importantvote)
+
+n_resolutions <- nrow(resolutions_p5)
+n_votes       <- nrow(votes_p5)
+pct_important <- round(mean(resolutions_p5$importantvote == 1, na.rm = TRUE) * 100, 1)
+```
+
+Between 1989 and 2019, the filtered dataset covers **`r n_resolutions`** distinct UN General Assembly resolutions (`r n_votes` individual P5 votes), of which **`r pct_important`%** of all coded resolutions are flagged as geopolitically important votes. Table 1 summarizes the voting records of the five veto powers across this period and introduces the two letter country codes used in all subsequent figures and tables.
+
+```{r table-overview}
+# Übersichtstabelle
+votes_p5 %>%
+  group_by(country, country_short) %>%
+  summarize(
+    votes_cast      = n(),
+    first_vote      = min(date),
+    last_vote       = max(date),
+    share_important = round(mean(importantvote == 1, na.rm = TRUE) * 100, 1)
+  ) %>%
+  ungroup() %>%
+  kable(
+    col.names = c("Country", "Code", "Votes Cast", "First Date", "Last Date", "Share of Important Votes (%)"),
+    caption   = "Table 1. Overview of P5 roll call voting records in the UN General Assembly (1989 to 2019)."
+  )
+```
+
+# Overall Voting Activity and Vote Profiles
+
+Before comparing agreement between specific countries, it is useful to establish how many recorded resolutions occur each year and how each veto power uses its three voting options (`yes`, `abstain`, and `no`).
+
+## Annual Voting Activity
+
+As shown in Figure 1, annual voting volume fluctuates between roughly 60 and 130 recorded resolutions per year across the observation window. Resolutions with an importance rating appear consistently through 2017, with a noticeable peak in important votes in 1995. Starting in 2016, however, an increasing share of resolutions is not coded (`NA`), and in 2018 and 2019 no importance ratings are available at all. Consequently, uncoded resolutions are excluded later in this report when comparing regular and important votes.
+
+```{r plot-annual-votes, fig.cap="Figure 1. Annual number of recorded UN General Assembly resolutions from 1989 to 2019, split by importance coding status."}
+annual_votes <- votes_p5 %>%
+  distinct(rcid, year, vote_type) %>%
+  count(year, vote_type) %>%
+  mutate(
+    vote_type = factor(
+      vote_type,
+      levels = c("Not Coded", "Regular Votes", "Important Votes")
+    )
+  )
+
+ggplot(annual_votes, aes(x = year, y = n, fill = vote_type)) +
+  geom_col() +
+  scale_x_continuous(breaks = c(1990, 1995, 2000, 2005, 2010, 2015, 2019)) +
+  scale_fill_manual(
+    values = c(
+      "Not Coded"       = "#D5DBDB",
+      "Regular Votes"   = "#7F8C8D",
+      "Important Votes" = "#1B3A6B"
+    )
+  ) +
+  labs(
+    x    = "Year",
+    y    = "Number of Resolutions",
+    fill = NULL
+  ) +
+  theme_bw() +
+  theme(
+    legend.position  = "top",
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Voting Profiles of the Five Veto Powers
+
+As shown in Figure 2 and Table 2, the United States votes no on 60.9% of all resolutions and yes on only 24.5%. The United Kingdom and France vote yes on just over half of all resolutions (52.9% and 53.9%) while splitting their remaining votes fairly evenly between abstentions and no votes. Russia votes yes in 68.4% of cases and uses abstentions (21.7%) more than twice as often as no votes (9.8%). China votes yes on 83.1% of all resolutions and casts a no vote in only 6.1% of cases. Taken together, these voting profiles form a clear spectrum across the five veto powers, ranging from frequent opposition by the United States to broad approval by China.
+
+```{r plot-vote-profiles, fig.cap="Figure 2. Percentage distribution of yes, abstain, and no votes across all cast ballots by the five veto powers (1989 to 2019)."}
+vote_profiles <- votes_p5 %>%
+  count(country_short, vote) %>%
+  group_by(country_short) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup()
+
+ggplot(vote_profiles, aes(x = country_short, y = pct, fill = vote)) +
+  geom_col() +
+  scale_fill_manual(
+    values = c("yes" = "#2E8B57", "abstain" = "#D4A017", "no" = "#C0392B"),
+    labels = c("Yes", "Abstain", "No")
+  ) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x    = NULL,
+    y    = "Share of Votes (%)",
+    fill = "Vote"
+  ) +
+  theme_bw() +
+  theme(
+    legend.position  = "top",
+    panel.grid.minor = element_blank()
+  )
+```
+
+```{r table-vote-profiles}
+vote_profiles %>%
+  mutate(pct = round(pct, 1)) %>%
+  select(country_short, vote, pct) %>%
+  pivot_wider(names_from = vote, values_from = pct) %>%
+  kable(
+    col.names = c("Country", "Yes (%)", "Abstain (%)", "No (%)"),
+    caption   = "Table 2. Percentage distribution of P5 votes in the UN General Assembly (1989 to 2019)."
+  )
+```
+
+# Pairwise Agreement and Bloc Dynamics
+
+While individual voting profiles show how often each country votes yes or no, they do not reveal whether two powers actually support the same resolutions. To measure direct alignment, every resolution is paired across all five veto powers using an inner join on the resolution identifier. Because missing ballots are absent from the dataset, this step automatically restricts each comparison to resolutions on which both countries recorded a vote. Two states are counted as agreeing when they cast the exact same vote (both yes, both abstain, or both no).
+
+```{r pairwise-data}
+# Relevante Spalten auswählen
+votes_small <- votes_p5 %>%
+  select(rcid, year, vote_type, importantvote, country, country_short, vote)
+
+# Länderpaare pro Resolution bilden
+pairwise_votes <- votes_small %>%
+  inner_join(
+    votes_small,
+    by = c("rcid", "year", "vote_type", "importantvote"),
+    suffix = c("_1", "_2"),
+    relationship = "many-to-many"
+  ) %>%
+  filter(country_1 != country_2) %>%
+  mutate(same_vote = ifelse(vote_1 == vote_2, 1, 0))
+```
+
+## Overall Agreement Matrix
+
+As shown in Figure 3, the United Kingdom and France cast the exact same vote on 90.7% of shared resolutions, followed by Russia and China at 71.3%. The two European members agree with Russia slightly over half the time (54.8% for the United Kingdom and 56.6% for France) and with China in just over 40% of votes (42.3% and 43.6%). By contrast, the United States agrees with the United Kingdom on 56% of resolutions and with France on 50%, while agreement falls to 26.3% with Russia and 16% with China. Overall, these figures reveal three distinct patterns within the P5. The United Kingdom and France form a close European partnership, Russia and China show strong alignment, and the United States occupies a clearly separate position. 
+
+```{r plot-agreement-heatmap, fig.cap="Figure 3. Pairwise voting agreement among the five veto powers from 1989 to 2019, measured as the percentage of shared resolutions with identical votes."}
+agreement_matrix <- pairwise_votes %>%
+  group_by(country_short_1, country_short_2) %>%
+  summarize(
+    agreement_pct = mean(same_vote) * 100,
+    shared_votes  = n()
+  ) %>%
+  ungroup() %>%
+  mutate(
+    country_short_1 = factor(country_short_1, levels = p5_short),
+    country_short_2 = factor(country_short_2, levels = rev(p5_short)),
+    label_txt       = paste0(round(agreement_pct, 1), "%")
+  )
+
+ggplot(agreement_matrix, aes(x = country_short_1, y = country_short_2, fill = agreement_pct)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = label_txt), size = 4) +
+  scale_fill_gradient(
+    low    = "#F4F6F7",
+    high   = "#5499C7",
+    limits = c(0, 100)
+  ) +
+  labs(
+    x    = NULL,
+    y    = NULL,
+    fill = "Agreement (%)"
+  ) +
+  theme_bw() +
+  theme(panel.grid = element_blank())
+```
+
+## Bloc Alignment Over Time
+
+Aggregating across three decades can hide major shifts in diplomatic alignment. To avoid selective reporting, Figure 4 displays annual agreement rates for all ten unique pairs among the five veto powers, ordered from highest to lowest average agreement.
+
+As shown in Figure 4, the United Kingdom and France maintain consistently high agreement throughout all three decades, staying near or above 90% in most years after 1995. By contrast, Russia and China experience a sharp drop right after 1990, falling from around 90% to below 40% in 1993 before steadily rebounding to roughly 70% to 80% from 2000 onward. Between Russia and the two European powers, agreement rises noticeably during the 1990s and then drifts back toward 50% in the late 2010s. Alignment between the United States and its European allies fluctuates around a flat long term average, dipping toward 40% in the mid 2000s and rising again in the early 2010s. Agreement between the European powers and China remains steady around 40% to 50%, whereas pairs involving the United States with Russia or China stay low across the entire period.
+
+```{r plot-agreement-trends, fig.width=8.5, fig.height=11.5, fig.cap="Figure 4. Annual exact voting agreement rates and linear trend lines for all ten P5 pairs from 1989 to 2019, ordered by average agreement."}
+all_pairs <- pairwise_votes %>%
+# Jedes Paar nur einmal zählen
+  filter(as.numeric(country_short_1) < as.numeric(country_short_2)) %>%
+  mutate(pair = paste(country_short_1, "and", country_short_2)) %>%
+  group_by(pair, year) %>%
+  summarize(agreement_pct = mean(same_vote) * 100) %>%
+  ungroup() %>%
+  mutate(pair = reorder(pair, -agreement_pct))
+
+ggplot(all_pairs, aes(x = year, y = agreement_pct)) +
+  geom_line(
+    aes(color = "Annual Agreement", linetype = "Annual Agreement"),
+    linewidth = 0.8
+  ) +
+  geom_point(color = "#1B3A6B", size = 1.4) +
+  geom_smooth(
+    aes(color = "Linear Trend", linetype = "Linear Trend"),
+    method = "lm",
+    se = FALSE
+  ) +
+  facet_wrap(~ pair, ncol = 2, scales = "free") +
+  scale_x_continuous(breaks = c(1990, 2000, 2010, 2019)) +
+  scale_y_continuous(breaks = c(0, 25, 50, 75, 100)) +
+  coord_cartesian(xlim = c(1988, 2020), ylim = c(0, 100)) +
+  scale_color_manual(
+    name   = NULL,
+    breaks = c("Annual Agreement", "Linear Trend"),
+    values = c("Annual Agreement" = "#1B3A6B", "Linear Trend" = "#C0392B")
+  ) +
+  scale_linetype_manual(
+    name   = NULL,
+    breaks = c("Annual Agreement", "Linear Trend"),
+    values = c("Annual Agreement" = "solid", "Linear Trend" = "dashed")
+  ) +
+  labs(
+    x = "Year",
+    y = "Agreement (%)"
+  ) +
+  theme_bw() +
+  theme(
+    legend.position  = "top",
+    panel.grid.minor = element_blank(),
+    panel.spacing    = unit(1.2, "lines"),
+    strip.background = element_rect(fill = "#E8EEF2"),
+    strip.text       = element_text(face = "bold", size = 10)
+  )
+```
+
+# Thematic Fault Lines Across Political Issues
+
+Overall agreement rates combine very different policy topics into a single number. As a result, broad averages can obscure whether the five veto powers disagree across the entire UN agenda or mainly in specific political domains. To examine this, the following analysis separates the voting records across the six thematic categories provided in the `issues` table. As noted in the methodology, a single resolution can carry more than one issue label or none, so all percentages below are calculated within each individual category. Table 3 summarizes the number of resolutions and the average pairwise P5 agreement across all six categories.
+
+```{r issue-overview}
+# Paarweise Daten mit Themen verknüpfen
+pairwise_issues <- pairwise_votes %>%
+  inner_join(issues_raw, by = "rcid", relationship = "many-to-many")
+
+# Resolutionen pro Thema zählen
+issue_counts <- votes_p5_issues %>%
+  distinct(rcid, issue) %>%
+  count(issue, name = "n_resolutions")
+
+# Mittlere Übereinstimmung pro Thema
+issue_agreement <- pairwise_issues %>%
+  filter(as.numeric(country_short_1) < as.numeric(country_short_2)) %>%
+  group_by(issue) %>%
+  summarize(avg_agreement = round(mean(same_vote) * 100, 1)) %>%
+  ungroup()
+
+issue_summary <- issue_counts %>%
+  inner_join(issue_agreement, by = "issue") %>%
+  arrange(desc(avg_agreement))
+
+issue_summary %>%
+  kable(
+    col.names = c("Political Issue Area", "Resolutions (n)", "Average P5 Agreement (%)"),
+    caption   = "Table 3. Number of resolutions and mean pairwise P5 agreement across the six issue categories (1989 to 2019)."
+  )
+```
+
+## Voting Profiles Across Policy Domains
+
+As shown in Figure 5, the United States, the United Kingdom, and France frequently vote no or abstain on nuclear weapons and disarmament, whereas China votes yes on roughly three quarters or more of resolutions. In the Palestinian conflict, the United States casts an overwhelming share of no votes, while the United Kingdom, France, and Russia vote yes in roughly three quarters of cases and rely mainly on abstentions rather than no votes, and China votes yes almost exclusively. Human rights is the only domain in which China casts a noticeable share of no votes, while France relies heavily on abstentions in resolutions on colonialism. Overall, breaking the voting profiles down by political domain shows that the general patterns observed in Chapter 3 vary considerably across policy topics.
+
+```{r plot-issue-profiles, fig.width=8.5, fig.height=8.5, fig.cap="Figure 5. Voting profiles of the five veto powers across six political issue areas (1989 to 2019), ordered by average pairwise agreement."}
+issue_order <- issue_summary$issue
+
+issue_profiles <- votes_p5_issues %>%
+  count(issue, country_short, vote) %>%
+  group_by(issue, country_short) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup() %>%
+  mutate(
+    issue         = factor(issue, levels = issue_order),
+    country_short = factor(country_short, levels = rev(p5_short))
+  )
+
+ggplot(issue_profiles, aes(x = pct, y = country_short, fill = vote)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  facet_wrap(~ issue, ncol = 2, scales = "free") +
+  scale_x_continuous(breaks = c(0, 25, 50, 75, 100)) +
+  scale_y_discrete(drop = FALSE) +
+  coord_cartesian(xlim = c(0, 100)) +
+  scale_fill_manual(
+    values = c("yes" = "#2E8B57", "abstain" = "#D4A017", "no" = "#C0392B"),
+    labels = c("Yes", "Abstain", "No")
+  ) +
+  labs(
+    x    = "Share of Votes (%)",
+    y    = NULL,
+    fill = "Vote"
+  ) +
+  theme_bw() +
+  theme(
+    legend.position  = "top",
+    panel.grid.minor = element_blank(),
+    panel.spacing    = unit(1.1, "lines"),
+    strip.background = element_rect(fill = "#E8EEF2"),
+    strip.text       = element_text(face = "bold", size = 9.5)
+  )
+```
+
+## Pairwise Agreement by Political Issue
+
+As shown in Figure 6, alignment between the United States and its European allies rises to 77% and 78% on nuclear weapons and to 66% and 70% on arms control, well above their overall averages of 50% to 56%. On the Palestinian conflict, however, agreement between the United States and every other veto power falls to between 3% and 7%, whereas the United Kingdom, France, Russia, and China align closely between 71% and 98%. In human rights and colonialism, the United Kingdom and France align at 96% and 78% alongside Russia and China at 71% and 70%, while agreement between the United States and China drops to 5% and 2%. Taken together, these issue heatmaps demonstrate that aggregated averages can conceal sharp reversals in diplomatic alignment across policy areas.
+
+```{r plot-issue-heatmaps, fig.width=8.5, fig.height=10, fig.cap="Figure 6. Pairwise voting agreement among the five veto powers across six political issue areas from 1989 to 2019, measured as the percentage of shared resolutions with identical votes."}
+issue_matrix <- pairwise_issues %>%
+  group_by(issue, country_short_1, country_short_2) %>%
+  summarize(agreement_pct = mean(same_vote) * 100) %>%
+  ungroup() %>%
+  mutate(
+    issue           = factor(issue, levels = issue_order),
+    country_short_1 = factor(country_short_1, levels = p5_short),
+    country_short_2 = factor(country_short_2, levels = rev(p5_short)),
+    label_txt       = paste0(round(agreement_pct, 0), "%")
+  )
+
+ggplot(issue_matrix, aes(x = country_short_1, y = country_short_2, fill = agreement_pct)) +
+  geom_tile(color = "white", linewidth = 0.6) +
+  geom_text(aes(label = label_txt), size = 3.2) +
+  facet_wrap(~ issue, ncol = 2, scales = "free") +
+  scale_x_discrete(drop = FALSE) +
+  scale_y_discrete(drop = FALSE) +
+  scale_fill_gradient(
+    low    = "#F4F6F7",
+    high   = "#5499C7",
+    limits = c(0, 100)
+  ) +
+  labs(
+    x    = NULL,
+    y    = NULL,
+    fill = "Agreement (%)"
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid       = element_blank(),
+    panel.spacing    = unit(1.1, "lines"),
+    strip.background = element_rect(fill = "#E8EEF2"),
+    strip.text       = element_text(face = "bold", size = 9.5)
+  )
+```
+
+# Geopolitically Important Votes
+
+Not all General Assembly resolutions carry equal diplomatic weight. To examine whether P5 alignment shifts on high stakes issues, this chapter compares regular resolutions against resolutions flagged as important (`importantvote`). According to the dataset documentation, the importance indicator is drawn from the annual *Voting Practices in the United Nations* reports published by the United States Department of State. Consequently, this flag does not represent a neutral United Nations ranking, but rather identifies resolutions that the United States government considers politically salient.
+
+```{r important-data}
+# Nur codierte Resolutionen behalten
+coded_resolutions <- votes_p5 %>%
+  distinct(rcid, importantvote) %>%
+  drop_na(importantvote)
+
+n_coded_res     <- nrow(coded_resolutions)
+n_regular_res   <- sum(coded_resolutions$importantvote == 0)
+n_important_res <- sum(coded_resolutions$importantvote == 1)
+
+# Paarweise Daten für codierte Abstimmungen
+pairwise_coded <- pairwise_votes %>%
+  drop_na(importantvote) %>%
+  filter(as.numeric(country_short_1) < as.numeric(country_short_2)) %>%
+  mutate(
+    pair      = paste(country_short_1, "and", country_short_2),
+    vote_type = factor(vote_type, levels = c("Regular Votes", "Important Votes"))
+  )
+```
+
+Because importance ratings are missing for parts of 2016 and 2017 and completely absent in 2018 and 2019, all uncoded resolutions are removed with `drop_na(importantvote)` before computing the comparisons below. This leaves **`r n_coded_res`** coded resolutions (`r n_regular_res` regular votes and `r n_important_res` important votes).
+
+## Pairwise Agreement on Regular and Important Votes
+
+As shown in Figure 7, agreement between the United States and France increases by 12.7 percentage points on important resolutions (from 44.1% to 56.8%), while agreement between the United States and the United Kingdom rises by 10.2 percentage points (from 51.6% to 61.8%). By contrast, agreement involving China falls sharply across three pairings, dropping by 17.7 percentage points with the United Kingdom (from 44.8% to 27.1%), by 17.2 percentage points with Russia (from 73.4% to 56.2%), and by 16.7 percentage points with France (from 46.2% to 29.5%). For the remaining five pairs, the observed changes are much smaller, ranging from 0.8 to 5.0 percentage points, with the United Kingdom and France remaining near 90% and the United States and China staying near 12% to 13%. Taken together, these descriptive differences point to two opposing shifts on important votes, namely closer transatlantic alignment and greater divergence between China and the other veto powers.
+
+```{r plot-important-agreement, fig.width=8.5, fig.height=5.5, fig.cap="Figure 7. Comparison of exact pairwise voting agreement rates on regular and important resolutions across all ten P5 pairs (coded resolutions from 1989 to 2017)."}
+important_summary <- pairwise_coded %>%
+  group_by(pair, vote_type) %>%
+  summarize(agreement_pct = mean(same_vote) * 100) %>%
+  ungroup()
+
+# Paare nach regulären Abstimmungen sortieren
+pair_order_reg <- important_summary %>%
+  filter(vote_type == "Regular Votes") %>%
+  arrange(agreement_pct)
+
+important_plot_data <- important_summary %>%
+  mutate(pair = factor(pair, levels = pair_order_reg$pair))
+
+ggplot(important_plot_data, aes(x = agreement_pct, y = pair)) +
+  geom_line(aes(group = pair), color = "#BDC3C7", linewidth = 1.2) +
+  geom_point(aes(color = vote_type), size = 3.5) +
+  scale_color_manual(
+    values = c("Regular Votes" = "#7F8C8D", "Important Votes" = "#1B3A6B")
+  ) +
+  scale_x_continuous(breaks = c(0, 25, 50, 75, 100)) +
+  coord_cartesian(xlim = c(0, 100)) +
+  labs(
+    x     = "Agreement (%)",
+    y     = NULL,
+    color = NULL
+  ) +
+  theme_bw() +
+  theme(
+    legend.position  = "top",
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Statistical Comparison Across All Ten Pairs
+
+To test whether the observed differences between regular and important votes are statistically meaningful rather than random variation, a separate logistic regression model (`glm` with a binomial family) is fitted for each of the ten pairs using binary vote agreement as the outcome and `vote_type` as the predictor. An odds ratio above 1 indicates higher odds of agreement on important votes compared to regular votes, whereas an odds ratio below 1 indicates lower odds of agreement. Because ten models are estimated simultaneously, the resulting p values are adjusted using the Benjamini and Hochberg method to reduce the risk of false positives from multiple testing.
+
+As shown in Table 4, five of the ten pairs display statistically significant shifts with adjusted p values below 0.001. On important votes, the odds of agreement decrease by roughly half for pairs involving China with the United Kingdom (odds ratio of 0.46), Russia (0.47), and France (0.49). In the opposite direction, the odds of agreement rise substantially for the United States with France (odds ratio of 1.67) and the United Kingdom (1.52). For the remaining five pairs, the odds ratios stay close to 1 (ranging from 1.07 to 1.31) and none of the adjusted p values reach conventional significance levels (between 0.064 and 0.682). Taken together, these models confirm two statistically robust associations on votes that the United States Department of State classifies as diplomatic priorities, namely stronger transatlantic alignment and weaker alignment between China and the other veto powers. Because the United States Department of State selects which resolutions are flagged as important, these results show a statistical association rather than a causal effect.
+
+```{r table-important-tests}
+important_wide <- important_summary %>%
+  mutate(agreement_pct = round(agreement_pct, 1)) %>%
+  pivot_wider(names_from = vote_type, values_from = agreement_pct) %>%
+  mutate(diff_pp = round(`Important Votes` - `Regular Votes`, 1))
+
+glm_results <- pairwise_coded %>%
+  group_by(pair) %>%
+  summarize(
+    odds_ratio = tidy(
+      glm(same_vote ~ vote_type, family = binomial()),
+      exponentiate = TRUE
+    ) %>%
+      filter(term == "vote_typeImportant Votes") %>%
+      pull(estimate) %>%
+      round(2),
+    p_value = tidy(
+      glm(same_vote ~ vote_type, family = binomial())
+    ) %>%
+      filter(term == "vote_typeImportant Votes") %>%
+      pull(p.value)
+  ) %>%
+  ungroup() %>%
+  mutate(
+    p_adj     = p.adjust(p_value, method = "BH"),
+    p_adj_txt = case_when(
+      p_adj < 0.001 ~ "< 0.001",
+      TRUE ~ as.character(round(p_adj, 3))
+    )
+  )
+
+important_wide %>%
+  inner_join(glm_results, by = "pair") %>%
+  arrange(desc(abs(diff_pp))) %>%
+  select(pair, `Regular Votes`, `Important Votes`, diff_pp, odds_ratio, p_adj_txt) %>%
+  kable(
+    col.names = c(
+      "Country Pair",
+      "Regular Votes (%)",
+      "Important Votes (%)",
+      "Difference (pp)",
+      "Odds Ratio",
+      "Adjusted p Value"
+    ),
+    caption = "Table 4. Pairwise agreement rates and logistic regression results comparing regular and important votes across all ten P5 pairs (coded resolutions from 1989 to 2017)."
+  )
+```
+
+# Conclusion and Limitations
+
+This report examined the General Assembly voting records of the five permanent members of the UN Security Council between 1989 and 2019. Returning to the three guiding questions, the empirical patterns can be summarized in three main points.
+
+1. **Voting profiles and shifting clusters.** Across all three decades, individual voting behavior spans a wide spectrum, from frequent no votes by the United States (60.9%) to broad approval by China (83.1%). In pairwise comparisons, the United Kingdom and France form by far the closest pair (90.7% agreement), followed by Russia and China (71.3%), whereas US alignment remains low with Russia (26.3%) and China (16%). Yearly trends show that these long term averages hide notable changes, such as the sharp dip and subsequent recovery in alignment between Russia and China during the 1990s.
+2. **Strong variation across policy domains.** Stratifying the data by political issue demonstrates why overall averages can mislead. While the United States aligns closely with the United Kingdom and France on nuclear weapons and arms control (66% to 78%), US agreement with all other veto powers drops to single digits on the Palestinian conflict (3% to 7%), where Europe, Russia, and China largely vote together.
+3. **Diverging shifts on important votes.** Comparing regular and important resolutions across the coded period (1989 to 2017) reveals statistically significant shifts in five of the ten pairs. On resolutions flagged as important by the United States Department of State, transatlantic alignment strengthens by 10.2 to 12.7 percentage points, while agreement between China and the United Kingdom, France, and Russia drops by roughly 17 percentage points.
+
+Several methodological limitations should be kept in mind when interpreting these results. First, the dataset covers only recorded roll call votes in the General Assembly, which are nonbinding and systematically exclude uncontested resolutions adopted by consensus. Voting behavior in the Security Council itself, where the veto applies, can follow different dynamics. Second, the `importantvote` indicator reflects the perspective of the United States government rather than a neutral multilateral standard, and importance coding is incomplete in 2016 and 2017 and absent in 2018 and 2019. Third, all patterns reported here are purely descriptive and associative and do not allow causal claims about diplomatic motives.
+
+## Sources and Reproducibility
+
+* **Dataset.** TidyTuesday release of the UN Votes dataset from March 23, 2021, available in the [TidyTuesday GitHub repository](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-03-23).
+* **Original data compilation.** Erik Voeten, Anton Strezhnev, and Michael Bailey, *United Nations General Assembly Voting Data*, hosted on the [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=hdl:1902.1/12379) and packaged in the R package `unvotes` by David Robinson.
+* **Software.** All analyses and visualizations were produced in R using R Markdown and the `tidyverse`, `knitr`, and `broom` packages.
+* **AI assistance.** A large language model was used only to revise and debug R code when errors occurred and to translate and proofread the English text. All analytical decisions, data checks, and final revisions were carried out and verified by the author.
